@@ -1,0 +1,49 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploys ONE web service that serves both the REST API and the built React app.
+# Database: bring your own free MySQL (e.g. TiDB Cloud Serverless) — see DEPLOY-GUI.md.
+#
+# How to use (all clicks, no commands):
+#   1. Push this project to a GitHub repository.
+#   2. Render Dashboard → New + → Blueprint → pick the repo.
+#   3. Fill the sync:false database values from your MySQL provider, then Apply.
+services:
+  - type: web
+    name: statefive-interview
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend
+    startCommand: node backend/src/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Serve the built React app (frontend/dist) from this same service.
+      - key: SERVE_FRONTEND
+        value: "true"
+      # Create tables + seed the question bank + admin account on first boot.
+      - key: AUTO_MIGRATE
+        value: "true"
+      # Randomly generated and kept secret by Render.
+      - key: JWT_SECRET
+        generateValue: true
+      # ---- Database connection (fill these in the Render dashboard) ----
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      # ---- First admin account (change the password after first login) ----
+      - key: SEED_ADMIN_EMAIL
+        value: admin@statefive.local
+      - key: SEED_ADMIN_PASSWORD
+        value: Admin@123
+      - key: SEED_ADMIN_NAME
+        value: State Five Admin
